@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import { useShopI18n } from '@/composables/useShopI18n';
+import { store as loginStore } from '@/routes/login';
+import { request as passwordRequest } from '@/routes/password';
+import { register } from '@/routes';
 
 type Bicycle = {
     id: number;
@@ -20,6 +23,7 @@ type Bicycle = {
 const props = defineProps<{
     bicycles: Bicycle[];
     categories: string[];
+    canResetPassword?: boolean;
 }>();
 
 const page = usePage();
@@ -29,6 +33,8 @@ const flashSuccess = computed(() => {
     const flash = page.props.flash as { order_success?: string } | undefined;
     return flash?.order_success;
 });
+
+const currentUser = computed(() => (page.props.auth as { user?: { name: string } | null } | undefined)?.user ?? null);
 
 const activeCategory = ref<string>('semua');
 const search = ref('');
@@ -104,9 +110,23 @@ function scrollToKoleksi() {
                 </nav>
                 <div class="flex items-center gap-3">
                     <LanguageSwitcher compact />
+                    <a
+                        v-if="!currentUser"
+                        href="#log-masuk"
+                        class="inline-flex rounded-full border border-[#2A2520]/20 px-4 py-2.5 text-[13px] font-semibold text-[#2A2520] transition-colors hover:border-[#2F6F4E] hover:text-[#2F6F4E] sm:px-5"
+                    >
+                        {{ t('nav.login') }}
+                    </a>
+                    <Link
+                        v-else
+                        href="/dashboard"
+                        class="inline-flex rounded-full border border-[#2A2520]/20 px-4 py-2.5 text-[13px] font-semibold text-[#2A2520] transition-colors hover:border-[#2F6F4E] hover:text-[#2F6F4E] sm:px-5"
+                    >
+                        {{ t('nav.dashboard') }}
+                    </Link>
                     <button
                         @click="scrollToKoleksi"
-                        class="hidden rounded-full bg-[#2F6F4E] px-5 py-2.5 text-[13px] font-semibold text-[#FAF7F2] transition-colors hover:bg-[#24543C] sm:inline-flex"
+                        class="rounded-full bg-[#2F6F4E] px-5 py-2.5 text-[13px] font-semibold text-[#FAF7F2] transition-colors hover:bg-[#24543C]"
                     >
                         {{ t('nav.view_bikes') }}
                     </button>
@@ -453,6 +473,110 @@ function scrollToKoleksi() {
                             <a href="tel:+60123456789" class="text-[#2F6F4E] underline decoration-[#2F6F4E]/30 underline-offset-4 hover:decoration-[#2F6F4E]">+60 12-345 6789</a><br/>
                             <a href="mailto:hello@kayucycle.my" class="text-[#2F6F4E] underline decoration-[#2F6F4E]/30 underline-offset-4 hover:decoration-[#2F6F4E]">hello@kayucycle.my</a>
                         </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Login / Sign in -->
+        <section id="log-masuk" class="border-t border-[#2A2520]/10 bg-[#F3EEE6]">
+            <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:items-start lg:py-20">
+                <div class="lg:col-span-5">
+                    <p class="text-[12px] font-semibold tracking-[0.22em] text-[#C76B2A] uppercase">{{ t('login.eyebrow') }}</p>
+                    <h2 class="font-display mt-3 text-[clamp(1.8rem,3.5vw,2.8rem)] leading-[1.1] font-bold tracking-tight text-[#2A2520]">
+                        {{ t('login.title') }}
+                    </h2>
+                    <p class="mt-5 max-w-md text-[15px] leading-[1.8] text-[#6A665F]">
+                        {{ t('login.desc') }}
+                    </p>
+                    <div class="mt-8 flex items-center gap-3 text-[13px] text-[#6A665F]">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#2F6F4E]/10 text-[#2F6F4E]">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+                        </span>
+                        <span>{{ t('hero.trust') }}</span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7">
+                    <div class="rounded-2xl border border-[#2A2520]/10 bg-[#FAF7F2] p-6 shadow-[0_10px_40px_rgba(42,37,32,0.05)] sm:p-8">
+                        <div v-if="currentUser" class="space-y-6">
+                            <div class="rounded-xl border border-[#2F6F4E]/15 bg-[#EDF5F0] p-5">
+                                <p class="text-[12px] font-semibold tracking-[0.14em] text-[#5F7A6A] uppercase">{{ t('login.signed_in_as') }}</p>
+                                <p class="font-display mt-2 text-2xl font-semibold text-[#2A2520]">{{ currentUser.name }}</p>
+                            </div>
+                            <div class="flex flex-wrap gap-3">
+                                <Link href="/dashboard" class="inline-flex items-center justify-center rounded-full bg-[#2F6F4E] px-6 py-3 text-[14px] font-semibold text-[#FAF7F2] transition-colors hover:bg-[#24543C]">
+                                    {{ t('login.go_dashboard') }}
+                                </Link>
+                                <Link href="/tasks" class="inline-flex items-center justify-center rounded-full border border-[#2A2520]/20 px-6 py-3 text-[14px] font-semibold text-[#2A2520] transition-colors hover:border-[#2F6F4E] hover:text-[#2F6F4E]">
+                                    {{ t('login.go_tasks') }}
+                                </Link>
+                            </div>
+                        </div>
+
+                        <Form
+                            v-else
+                            v-bind="loginStore.form()"
+                            :reset-on-success="['password']"
+                            v-slot="{ errors, processing }"
+                            class="space-y-5"
+                        >
+                            <div>
+                                <label for="login-email" class="mb-2 block text-[13px] font-medium text-[#3E3A35]">{{ t('login.email') }}</label>
+                                <input
+                                    id="login-email"
+                                    type="email"
+                                    name="email"
+                                    required
+                                    autocomplete="email"
+                                    placeholder="nama@contoh.com"
+                                    class="w-full rounded-xl border border-[#2A2520]/15 bg-white px-4 py-3.5 text-[15px] text-[#2A2520] placeholder:text-[#A8A29A] outline-none transition focus:border-[#2F6F4E] focus:ring-4 focus:ring-[#2F6F4E]/8"
+                                />
+                                <p v-if="errors.email" class="mt-2 text-[13px] text-[#B85C5C]">{{ errors.email }}</p>
+                            </div>
+
+                            <div>
+                                <div class="mb-2 flex items-center justify-between gap-4">
+                                    <label for="login-password" class="block text-[13px] font-medium text-[#3E3A35]">{{ t('login.password') }}</label>
+                                    <Link
+                                        v-if="canResetPassword"
+                                        :href="passwordRequest()"
+                                        class="text-[12px] font-medium text-[#2F6F4E] underline decoration-[#2F6F4E]/30 underline-offset-4 hover:decoration-[#2F6F4E]"
+                                    >
+                                        {{ t('login.forgot') }}
+                                    </Link>
+                                </div>
+                                <input
+                                    id="login-password"
+                                    type="password"
+                                    name="password"
+                                    required
+                                    autocomplete="current-password"
+                                    placeholder="••••••••"
+                                    class="w-full rounded-xl border border-[#2A2520]/15 bg-white px-4 py-3.5 text-[15px] text-[#2A2520] placeholder:text-[#A8A29A] outline-none transition focus:border-[#2F6F4E] focus:ring-4 focus:ring-[#2F6F4E]/8"
+                                />
+                                <p v-if="errors.password" class="mt-2 text-[13px] text-[#B85C5C]">{{ errors.password }}</p>
+                            </div>
+
+                            <label for="remember" class="inline-flex items-center gap-3 text-[14px] text-[#5A5550]">
+                                <input id="remember" type="checkbox" name="remember" class="h-4 w-4 rounded border-[#2A2520]/25 text-[#2F6F4E] focus:ring-[#2F6F4E]/30" />
+                                <span>{{ t('login.remember') }}</span>
+                            </label>
+
+                            <button
+                                type="submit"
+                                :disabled="processing"
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2A2520] px-7 py-3.5 text-[14px] font-semibold text-[#FAF7F2] transition-all hover:bg-[#2F6F4E] disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                <svg v-if="processing" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"/></svg>
+                                <span>{{ processing ? t('login.submitting') : t('login.submit') }}</span>
+                            </button>
+
+                            <p class="pt-1 text-center text-[13px] text-[#6A665F]">
+                                {{ t('login.no_account') }}
+                                <Link :href="register()" class="font-medium text-[#2F6F4E] underline decoration-[#2F6F4E]/30 underline-offset-4 hover:decoration-[#2F6F4E]">{{ t('login.register') }}</Link>
+                            </p>
+                        </Form>
                     </div>
                 </div>
             </div>

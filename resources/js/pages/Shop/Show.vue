@@ -106,6 +106,20 @@ function increment() {
                 </Link>
                 <div class="flex items-center gap-4">
                     <LanguageSwitcher compact />
+                    <a
+                        v-if="!$page.props.auth?.user"
+                        href="/#log-masuk"
+                        class="hidden rounded-full border border-[#2A2520]/20 px-4 py-2 text-[13px] font-semibold text-[#2A2520] transition-colors hover:border-[#2F6F4E] hover:text-[#2F6F4E] sm:inline-flex"
+                    >
+                        {{ t('nav.login') }}
+                    </a>
+                    <Link
+                        v-else
+                        href="/dashboard"
+                        class="hidden rounded-full border border-[#2A2520]/20 px-4 py-2 text-[13px] font-semibold text-[#2A2520] transition-colors hover:border-[#2F6F4E] hover:text-[#2F6F4E] sm:inline-flex"
+                    >
+                        {{ t('nav.dashboard') }}
+                    </Link>
                     <Link href="/" class="inline-flex items-center gap-2 text-[13px] font-medium text-[#5A5550] transition-colors hover:text-[#2F6F4E]">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
                         <span class="hidden sm:inline">{{ t('nav.back') }}</span>
