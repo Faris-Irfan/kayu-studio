@@ -6,6 +6,7 @@ use App\Models\Bicycle;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,6 +31,7 @@ class BicycleController extends Controller
         return Inertia::render('Shop/Index', [
             'bicycles' => $bicycles->map(fn (Bicycle $bike) => $this->localize($bike))->values(),
             'categories' => $categories,
+            'canResetPassword' => Route::has('password.request'),
         ]);
     }
 
